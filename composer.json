@@ -4,6 +4,12 @@
     "description": "The Webship installer: choose a site template, like the Webship Starter or the Website Starter. Webship uses the UI Suite UIkit theme (UIkit and HTMX) on top of Drupal and Display Builder. Not to be used in production.",
     "homepage": "https://www.drupal.org/project/webship",
     "license": "GPL-2.0-or-later",
+    "funding": [
+        {
+            "type": "other",
+            "url": "https://webship.co/sponsor"
+        }
+    ],
     "require": {
         "composer/composer": "^2.8",
         "drupal/core": "^11.4 || ^12"

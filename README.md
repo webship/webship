@@ -87,3 +87,7 @@ drupal/website:^1.0 my-website`, then `vendor/bin/drush site:install
 
 The PHPUnit tests in `tests/src` install the site with Drush, the core install command and the interactive
 installer. The browser tests of the site template live in the Webship Starter.
+
+## Sponsor
+
+This project is free and open source. If it helps your team, please [sponsor Webship](https://webship.co/sponsor). Sponsorship keeps the Webship projects working with every new Drupal release.
