@@ -36,12 +36,29 @@ final class InstallTasks {
    * This is only overridden to ensure that User is installed first, since we
    * need it and its configuration to set up the administrator account properly.
    *
+   * From Drupal 11.5, core puts a token in the session so that only one browser
+   * can run the installer. In this request the token is not saved yet, and
+   * installing modules rebuilds the container, which throws away the unsaved
+   * session data and gives the request a new session object. Hold on to the
+   * token and put it back in the new session when the profile is installed.
+   *
    * @param array $install_state
    *   The current install state.
+   *
+   * @see install_bootstrap_full()
+   * @see \Drupal\Core\DrupalKernel::initializeContainer()
    */
   public static function installProfile(array &$install_state): void {
+    $request = \Drupal::request();
+    $session_token = $request->hasSession() ? $request->getSession()->get('install_session_token') : NULL;
+
     \Drupal::service(ModuleInstallerInterface::class)->install(['user']);
     install_install_profile($install_state);
+
+    $request = \Drupal::request();
+    if ($session_token && $request->hasSession()) {
+      $request->getSession()->set('install_session_token', $session_token);
+    }
   }
 
   /**
