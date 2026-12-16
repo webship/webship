@@ -25,7 +25,7 @@ variables:
 
 cspell:
   stage: validate
-  image: node:20
+  image: node:24
   before_script:
     - npm install -g cspell
   script:
@@ -45,7 +45,7 @@ cspell:
 # The paired .eslintignore excludes vendor/, .yarn/, web/ and node_modules/ so
 # `eslint .` only lints real profile source.
 .lint-yarn:
-  image: node:20
+  image: node:24
   dependencies: []
   variables:
     YARN_ENABLE_GLOBAL_CACHE: "false"
@@ -88,7 +88,7 @@ stylelint:
 #      `.testing-job-base`) which already has PHP, Apache, Drush, and MySQL.
 #   3. before_script installs the Webship *profile* (which brings in all the
 #      component modules, recipes and demo content), provisions the three
-#      per-role test users the suite logs in as, then installs Node.js 20 +
+#      per-role test users the suite logs in as, then installs Node.js 24 +
 #      yarn deps + Playwright Chromium. Test jobs only override `script:`.
 # ------------------------------------------------------------------------------
 .drupal-node-base:
@@ -135,7 +135,7 @@ stylelint:
     - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT user:role:add content_editor "Content editor" || true
     - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT cache:rebuild
     # Node.js 20.
-    - curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+    - curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
     - apt-get install -y nodejs
     - node --version && npm --version
     # Yarn deps + Playwright Chromium.
