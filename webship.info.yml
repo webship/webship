@@ -1,7 +1,7 @@
 name: Webship
 type: profile
 description: Webship helps in speeding up the work of web developers to ship websites in a swift way.
-core_version_requirement: ~11.4.0
+core_version_requirement: ~11.5.0
 version: 11.0.x-dev
 package: Webship
 distribution:
@@ -31,6 +31,7 @@ install:
   - help
   - breakpoint
   - text
+  - text_with_summary
   - datetime
   - datetime_range
   - options

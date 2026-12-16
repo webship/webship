@@ -7,7 +7,7 @@
 #     full Drupal build artifact, and
 #   * a `webship-js-test` job that builds the WHOLE distribution (the profile
 #     plus every web* component module, recipes and demo content), installs
-#     the Webship install profile end to end on a fresh Drupal ~11.4.0 site,
+#     the Webship install profile end to end on a fresh Drupal ~11.5.0 site,
 #     and runs the webship-js Playwright + Cucumber-js acceptance suite.
 ################################################################################
 include:
@@ -82,7 +82,7 @@ stylelint:
 #
 # How it works:
 #   1. The drupalci `composer` job builds a full Drupal site from the profile's
-#      own composer.json (Drupal ~11.4.0 + every web* component module) and
+#      own composer.json (Drupal ~11.5.0 + every web* component module) and
 #      passes its artifact to this job via `needs: [composer]`.
 #   2. This job runs inside the drupalci PHP-Apache image (inherited from
 #      `.testing-job-base`) which already has PHP, Apache, Drush, and MySQL.
