@@ -3,7 +3,6 @@ status: true
 dependencies:
   module:
     - block_content
-    - text
     - text_with_summary
 id: block_content.body
 field_name: body
