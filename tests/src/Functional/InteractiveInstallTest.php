@@ -212,9 +212,9 @@ class InteractiveInstallTest extends InstallerTestBase {
     // The themes of the site template should have been set, proving that its
     // recipe was applied during installation.
     // The theme list shows the version of core between the name and the notes.
-    // From Drupal 11.5 the notes also say "Deprecated" for Olivero and Claro.
-    $assert_session->responseMatches('/Olivero[^(]*\(default theme[,)]/');
-    $assert_session->responseMatches('/Claro[^(]*\(administration theme[,)]/');
+    // Stark and Default Admin are in core on Drupal 11.4 and later and on 12.
+    $assert_session->responseMatches('/Stark[^(]*\(default theme[,)]/');
+    $assert_session->responseMatches('/Default Admin[^(]*\(administration theme[,)]/');
 
     // Log out so we can test that user 1's credentials were properly saved.
     $this->drupalLogout();

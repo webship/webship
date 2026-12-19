@@ -11,10 +11,10 @@ extra:
 install:
   - update
   - default_admin
-  - olivero
+  - stark
 config:
   actions:
     system.theme:
       simpleConfigUpdate:
-        default: olivero
+        default: stark
         admin: default_admin
