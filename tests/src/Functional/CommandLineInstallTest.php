@@ -96,7 +96,7 @@ class CommandLineInstallTest extends TestCase {
     // Confirm that Claro is the admin theme and Olivero is the default theme,
     // proving that the fixture site template was used.
     $this->drush('config:get', ['system.theme'], ['format' => 'json'], cd: $this->root);
-    $this->assertSame('claro', $this->getOutputFromJSON('admin'));
+    $this->assertSame('default_admin', $this->getOutputFromJSON('admin'));
     $this->assertSame('olivero', $this->getOutputFromJSON('default'));
   }
 
