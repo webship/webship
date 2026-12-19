@@ -2,7 +2,7 @@ name: Webship Installer Theme
 type: theme
 core_version_requirement: '^11.4 || ^12'
 description: 'Themes the Webship installer. Not to be used in production.'
-base theme: claro
+base theme: default_admin
 libraries-extend:
-  claro/maintenance-page:
+  default_admin/maintenance-page:
     - webship_installer_theme/maintenance-page

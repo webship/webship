@@ -10,11 +10,11 @@ extra:
         url: 'https://www.drupal.org/docs/extending-drupal/contributed-modules/contributed-module-documentation/webship'
 install:
   - update
-  - claro
-  - olivero
+  - default_admin
+  - stark
 config:
   actions:
     system.theme:
       simpleConfigUpdate:
-        default: olivero
-        admin: claro
+        default: stark
+        admin: default_admin
