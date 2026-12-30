@@ -145,10 +145,10 @@ class InteractiveInstallTest extends InstallerTestBase {
   /**
    * {@inheritdoc}
    */
-  protected function visitInstaller(): void {
+  protected function visitInstaller(array $query = []): void {
     // List the fixture site templates instead of the curated site templates.
     $this->writeSiteTemplatesFile(DRUPAL_ROOT . '/' . $this->siteDirectory, premium: TRUE);
-    parent::visitInstaller();
+    parent::visitInstaller($query);
     // The task list should be hidden.
     $this->assertSession()->elementNotExists('css', '.task-list');
   }

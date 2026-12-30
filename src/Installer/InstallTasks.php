@@ -150,11 +150,12 @@ final class InstallTasks {
       // probably better to just keep going, even with missing translations.
     }
     finally {
-      // Download core translations as normal.
       $install_state['server_pattern'] = $original_server_pattern;
       $install_state['interactive'] = $was_interactive;
-      return install_download_translation($install_state);
     }
+    // Download core translations as normal. Not from the finally block: PHP
+    // 8.6 deprecates returning from it.
+    return install_download_translation($install_state);
   }
 
   /**
