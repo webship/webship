@@ -89,12 +89,11 @@ class CommandLineInstallTest extends TestCase {
     // The administrator role should exist.
     $this->assertNotEmpty(json_decode($this->dr('config:get', 'user.role.administrator', '--format=json'), TRUE));
 
-    // Confirm that there's no install profile, and that non-core extensions
-    // are installed.
+    // Confirm that there's no install profile, and that the modules of the
+    // fixture site template are installed.
     $extensions = json_decode($this->dr('config:get', 'core.extension', '--format=json'), TRUE);
     $this->assertEmpty($extensions['profile'] ?? NULL);
-    $contrib = array_filter(array_keys($extensions['module'] ?? []), fn (string $module): bool => !is_dir("$this->root/core/modules/$module"));
-    $this->assertNotEmpty($contrib);
+    $this->assertArrayHasKey('update', $extensions['module'] ?? []);
 
     // Confirm that Default Admin is the admin theme, Stark the default theme,
     // proving that the fixture site template was used.
