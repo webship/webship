@@ -156,7 +156,7 @@ class InteractiveInstallTest extends InstallerTestBase {
   /**
    * {@inheritdoc}
    */
-  protected function setUpLanguage() {
+  protected function setUpLanguage(): void {
     // The Webship installer suppresses the language selection step, so
     // there's nothing to do here.
   }
