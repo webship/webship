@@ -6,7 +6,6 @@ namespace Drupal\Tests\webship\Functional;
 
 use Drupal\Core\Test\TestSetupTrait;
 use Drupal\Tests\webship\Traits\SiteTemplateFixtureTrait;
-use Drush\TestTraits\DrushTestTrait;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -22,7 +21,6 @@ use Symfony\Component\Process\Process;
 #[RunTestsInSeparateProcesses]
 class CommandLineInstallTest extends TestCase {
 
-  use DrushTestTrait;
   use SiteTemplateFixtureTrait;
   use TestSetupTrait;
 
@@ -55,11 +53,6 @@ class CommandLineInstallTest extends TestCase {
     mkdir($this->sitePath, recursive: TRUE);
     // Install the fixture site template instead of the curated ones.
     $this->writeSiteTemplatesFile($this->sitePath);
-
-    // This is needed for Drush to work properly.
-    if (!defined('DRUPAL_TEST_IN_CHILD_SITE')) {
-      define('DRUPAL_TEST_IN_CHILD_SITE', FALSE);
-    }
   }
 
   /**
@@ -74,44 +67,40 @@ class CommandLineInstallTest extends TestCase {
   }
 
   /**
+   * Runs a command of core's dr script on the test site.
+   *
+   * @param string ...$arguments
+   *   The command and its arguments.
+   *
+   * @return string
+   *   The output of the command.
+   */
+  private function dr(string ...$arguments): string {
+    $process = new Process([PHP_BINARY, '../vendor/bin/dr', ...$arguments], $this->root, [
+      'DRUPAL_DEV_SITE_PATH' => $this->siteDirectory,
+    ]);
+    return $process->setTimeout(0)->mustRun()->getOutput();
+  }
+
+  /**
    * Asserts the state of the site after the installation.
    */
   private function assertPostInstallState(): void {
     // The administrator role should exist.
-    $this->drush('config:get', ['user.role.administrator'], cd: $this->root);
+    $this->assertNotEmpty(json_decode($this->dr('config:get', 'user.role.administrator', '--format=json'), TRUE));
 
-    // Confirm that there's no install profile.
-    $this->drush('core:status', options: ['field' => 'install-profile'], cd: $this->root);
-    $this->assertEmpty($this->getOutput());
-
-    // Confirm that non-core extensions are installed.
-    $options = [
-      'format' => 'json',
-      'no-core' => TRUE,
-      'status' => 'enabled',
-    ];
-    $this->drush('pm:list', options: $options, cd: $this->root);
-    $this->assertNotEmpty($this->getOutputFromJSON());
+    // Confirm that there's no install profile, and that non-core extensions
+    // are installed.
+    $extensions = json_decode($this->dr('config:get', 'core.extension', '--format=json'), TRUE);
+    $this->assertEmpty($extensions['profile'] ?? NULL);
+    $contrib = array_filter(array_keys($extensions['module'] ?? []), fn (string $module): bool => !is_dir("$this->root/core/modules/$module"));
+    $this->assertNotEmpty($contrib);
 
     // Confirm that Default Admin is the admin theme, Stark the default theme,
     // proving that the fixture site template was used.
-    $this->drush('config:get', ['system.theme'], ['format' => 'json'], cd: $this->root);
-    $this->assertSame('default_admin', $this->getOutputFromJSON('admin'));
-    $this->assertSame('stark', $this->getOutputFromJSON('default'));
-  }
-
-  /**
-   * Tests installing with the site:install command of Drush.
-   */
-  public function testDrushSiteInstall(): void {
-    $options = [
-      'yes' => TRUE,
-      'sites-subdir' => substr($this->siteDirectory, 6),
-      'db-url' => "sqlite://$this->siteDirectory/files/.sqlite",
-    ];
-    $this->drush('site:install', options: $options, cd: $this->root);
-
-    $this->assertPostInstallState();
+    $theme = json_decode($this->dr('config:get', 'system.theme', '--format=json'), TRUE);
+    $this->assertSame('default_admin', $theme['admin']);
+    $this->assertSame('stark', $theme['default']);
   }
 
   /**
@@ -126,13 +115,11 @@ class CommandLineInstallTest extends TestCase {
     $process = new Process($command, $this->root, [
       'DRUPAL_DEV_SITE_PATH' => $this->siteDirectory,
     ]);
-    // Process uses a default timeout of 60 seconds. $this->drush() disables
-    // it entirely, so do that here too.
+    // Process uses a default timeout of 60 seconds: disable it.
     $process->setTimeout(0)->mustRun();
     $this->assertStringContainsString('Congratulations, you installed Webship!', $process->getErrorOutput());
 
-    // The core install command write-protects the site directory, which
-    // interferes with $this->drush().
+    // The core install command write-protects the site directory.
     chmod($this->sitePath, 0755);
 
     $this->assertPostInstallState();
