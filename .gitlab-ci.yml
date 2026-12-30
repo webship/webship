@@ -8,12 +8,20 @@ include:
       - "/includes/include.drupalci.workflows.yml"
 
 variables:
-  # For now, build and test with Drupal 11.4 and PHP 8.5.
-  DRUPAL_CORE: "11.4.x-dev"
-  _TARGET_PHP: "8.5"
+  # Build and test with Drupal 12 (set in the composer job below) and PHP 8.6.
+  _TARGET_PHP: "8.6"
+  # Drupal 11.5 too, on every pipeline, as a job that must pass.
+  OPT_IN_TEST_PREVIOUS_MINOR: 1
+  _AUTORUN_PREVIOUS_MINOR: "all"
+  CORE_PREVIOUS_MINOR: "~11.5.0"
   IGNORE_PROJECT_DRUPAL_CORE_VERSION: "1"
   # The installer theme ships the compiled CSS and JavaScript as they are.
   SKIP_STYLELINT: "1"
   SKIP_CSPELL: "1"
   SKIP_ESLINT: "1"
   _PHPUNIT_CONCURRENT: "0"
+
+composer:
+  variables:
+    # The CI templates give the composer job their stable core (11.5): build Drupal 12.
+    DRUPAL_CORE: "^12"
